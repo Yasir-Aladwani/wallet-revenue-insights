@@ -1,28 +1,20 @@
 ![Wallet Revenue Insights: payment volume grew 38%, net revenue grew only 1%](assets/banner.png)
 
 <p align="center">
-  <b><a href="https://wallet-revenue-insights.streamlit.app">Live assistant</a></b> &nbsp;|&nbsp;
-  <b><a href="04_dashboard.pdf">Dashboard</a></b> &nbsp;|&nbsp;
-  <b><a href="03_eda.ipynb">Analysis notebook</a></b> &nbsp;|&nbsp;
-  <b><a href="assistant_validation.pdf">Assistant validation</a></b>
+  <a href="https://wallet-revenue-insights.streamlit.app"><img src="assets/link_assistant.svg" width="24%" alt="Live assistant"></a>
+  <a href="04_dashboard.pdf"><img src="assets/link_dashboard.svg" width="24%" alt="Dashboard"></a>
+  <a href="03_eda.ipynb"><img src="assets/link_notebook.svg" width="24%" alt="Analysis notebook"></a>
+  <a href="assistant_validation.pdf"><img src="assets/link_validation.svg" width="24%" alt="Assistant validation"></a>
 </p>
 
 ## Table of contents
 
-| # | Section |
-|:---:|---|
-| **1** | [Overview](#overview) |
-| **2** | [Architecture](#architecture) |
-| **3** | [The answer](#the-answer) |
-| **4** | [The data](#the-data) |
-| **5** | [Where to focus in Q1 2027](#where-to-focus-in-q1-2027) |
-| **6** | [Dashboard](#dashboard) |
-| **7** | [AI assistant](#ai-assistant) |
-| **8** | [Validation](#validation) |
-| **9** | [Run it](#run-it) |
-| **10** | [Assumptions and limits](#assumptions-and-limits) |
-| **11** | [AI tools I used](#ai-tools-i-used) |
-| **12** | [What I would improve](#what-i-would-improve) |
+| Start here | Results | Details |
+|---|---|---|
+| **1.** [Overview](#overview) | **5.** [Where to focus in Q1 2027](#where-to-focus-in-q1-2027) | **9.** [Run it](#run-it) |
+| **2.** [Architecture](#architecture) | **6.** [Dashboard](#dashboard) | **10.** [Assumptions and limits](#assumptions-and-limits) |
+| **3.** [The answer](#the-answer) | **7.** [AI assistant](#ai-assistant) | **11.** [AI tools I used](#ai-tools-i-used) |
+| **4.** [The data](#the-data) | **8.** [Validation](#validation) | **12.** [What I would improve](#what-i-would-improve) |
 
 ## Overview
 
@@ -34,6 +26,8 @@ This project turns three raw data exports from a digital wallet company in Saudi
 
 ## The answer
 
+> **Question:** How is revenue performing, and where should we focus in Q1 2027?
+
 **Volume is growing, but net revenue is not keeping up.** One cause explains most of it: Gaming Credits cashback. Without Gaming Credits, net revenue grew 35%, almost as fast as volume.
 
 | | June 2026 | November 2026 | Change |
@@ -44,7 +38,7 @@ This project turns three raw data exports from a digital wallet company in Saudi
 
 ## The data
 
-Three raw CSV files, cleaned by `01_clean.py`:
+Three raw CSV files, cleaned by `01_clean.py`. Every step is in the [data quality log](data/clean/data_quality_log.csv).
 
 | File | What it holds | Raw rows | Clean rows | What changed |
 |---|---|---:|---:|---|
@@ -52,19 +46,34 @@ Three raw CSV files, cleaned by `01_clean.py`:
 | **Customers** | One row per signup: date, channel, city and profile | 6,090 | **6,000** | Removed 90 repeated customers and all emails. One spelling for city, nationality and gender. |
 | **Merchants** | Name, category and commission rate | 44 | **41** | Removed 3 repeated merchants, which would count their sales twice. |
 
-After cleaning: **54,836 successful sales**, 15.86 million SAR in volume and 180,187 SAR in net revenue. All 27 steps, with the number of rows and the reason, are in [`data_quality_log.csv`](data/clean/data_quality_log.csv).
-
 ## Where to focus in Q1 2027
 
-| | Finding | Evidence | Action | Expected effect in Q1 |
+| | Finding | Evidence | Action | Estimated effect in Q1 |
 |---|---|---|---|---|
 | **1** | **Gaming cashback loses money** | Cashback jumped from 0.3% to 8.7% on 1 July 2026. We earn 1.2%. | Return it to 0.3% in January. | **+8,100 to +9,100 SAR** |
 | **2** | **International transfers carry net revenue** | 9% of sales, 45% of net revenue. Half of the senders (51%) sent only once. | Win the second transfer: payday reminder, saved recipients, one reduced fee. | **+4,800 SAR** for each 100 extra transfers a month |
 | **3** | **Referral signups are worth more** | 48.22 SAR per signup, 3.8 times Paid Social (12.76 SAR). | Get the cost of each channel, then move part of the budget to Referral. | **+560 SAR** in 90 days for each 100 signups moved |
 
-**Simple forecast:** with the cashback as it is, net revenue in Q1 2027 is about 29,600 SAR. If it returns to 0.3%, it is about 37,700 to 38,700 SAR. It is a straight line on the last 12 months, chosen from five methods because it had the lowest MAE in tests (731 SAR a month, an average error of 7.5%).
+### Q1 2027 forecast, using linear regression
 
-Two more things worth a look: mada payments failed 52% of the time on 12 to 14 May 2026 (4.3% on other days), and 25 customers bought the same 19 SAR gaming item 32 to 42 times.
+Fitted on the last 12 months. It had the lowest average error (MAE) of the five methods I tested.
+
+| If the gaming cashback | Net revenue in Q1 2027 |
+|---|---:|
+| Stays at 8.7% | **29,600 SAR** |
+| Returns to 0.3% | **37,700 to 38,700 SAR** |
+
+| Method | MAE, SAR a month | RMSE, SAR a month | MAPE |
+|---|---:|---:|---:|
+| **Linear regression, last 12 months (used)** | **731** | **912** | **7.5%** |
+| Linear regression, all months | 814 | 902 | 8.5% |
+| Repeat the last month | 1,007 | 1,333 | 9.8% |
+| Polynomial, degree 2 | 1,025 | 1,286 | 10.5% |
+| Average of the last 3 months | 1,049 | 1,266 | 10.2% |
+
+### Also worth a look
+
+mada payments failed 52% of the time on 12 to 14 May 2026 (4.3% on other days), and 25 customers bought the same 19 SAR gaming item 32 to 42 times.
 
 ## Dashboard
 
@@ -101,24 +110,18 @@ Ask in English or Arabic, by text or voice. Each number comes with a chart or a 
   </tr>
 </table>
 
-- **The model writes the SQL, DuckDB calculates the numbers.** A number that is not in the result, the question or the SQL is not shown.
-- **Read only.** One `SELECT` at a time, on a copy in memory. It cannot change data or open files.
-- **No personal data.** Emails, user IDs, birth year, gender and nationality never reach the model.
-- **It says so when the data cannot answer.**
-
-**Model:** Gemini 3.5 Flash-Lite, free tier. Gemini 3.1 Flash-Lite and 3.8 Flash are free backups when it is busy. On the free tier Google may use the questions, including voice, to improve its products.
+**Model:** Gemini 3.5 Flash-Lite (free). Backups: 3.1 Flash-Lite and 3.8 Flash. It gets no personal data.
 
 ## Validation
 
-**Data.** The main totals were calculated a second time from the raw files with separate code. They match to the halala. `01_clean.py` also stops if a transaction ID repeats, a merchant is missing, or an amount does not match its loyalty points.
+| Part | How I checked it | Result |
+|---|---|---|
+| **Data** | Totals recalculated from the raw files with separate code | Same to the halala |
+| **Insight** | Gaming cashback jump checked by merchant and category | In all four gaming merchants, no other category |
+| **Dashboard** | 23 months, 11 categories and 5 channels compared | No differences |
+| **Assistant** | 30 questions in English and Arabic on the live app | 25 of 29 correct at first, **all 30 after the fixes** |
 
-**Insight.** The gaming cashback jump is real, not a data error. It appears in all four gaming merchants, and in the amounts I never repaired. Every other category stayed at 0.3%.
-
-**Dashboard.** Monthly, category and channel numbers in Power BI match the separate calculation: 23 months, 11 categories, 5 channels, no differences.
-
-**Assistant.** Tested with 30 questions in English and Arabic on the live app: 25 of 29 correct at first, **all 30 correct after the fixes**. [Full report (PDF)](assistant_validation.pdf)
-
-Ten of them, compared with my own SQL:
+**[Full assistant report (PDF)](assistant_validation.pdf)**. Ten of the questions, compared with my own SQL:
 
 | # | Question | Correct answer | Reply of the assistant | Result |
 |:---:|---|---|---|---|
@@ -154,8 +157,10 @@ python -m streamlit run 05_app.py    # the assistant
 - **Duplicates:** 275 payments came again with new IDs. The dated ones are all from 14 to 16 September 2026, so I treated them as an export error.
 - **Dates:** 677 successful sales have no valid date. They count in totals, not in months.
 - **VAT:** transfer fees of 17.25 and 23 SAR may include VAT. If so, net revenue is about 3% lower.
+- **Free model:** Google may use the questions, including voice, to improve its products.
 - **Missing data:** there is no marketing cost and no transfer partner cost.
-- **Expected effects are estimates** from July to November 2026, not a forecast.
+- **Estimated effects** of the three actions are simple calculations from past averages. They do not come from the forecast.
+- **Forecast:** the regression covers net revenue without Gaming Credits. Gaming is added from its July to November average.
 
 ## AI tools I used
 
