@@ -1,8 +1,10 @@
 ![Wallet Revenue Insights: payment volume grew 38%, net revenue grew only 1%](assets/banner.png)
 
 <p align="center">
+  <b><a href="https://wallet-revenue-insights.streamlit.app">Live assistant</a></b> &nbsp;|&nbsp;
   <b><a href="04_dashboard.pdf">Dashboard</a></b> &nbsp;|&nbsp;
-  <b><a href="03_eda.ipynb">Analysis notebook</a></b>
+  <b><a href="03_eda.ipynb">Analysis notebook</a></b> &nbsp;|&nbsp;
+  <b><a href="assistant_validation.pdf">Assistant validation</a></b>
 </p>
 
 ## Table of contents
@@ -60,6 +62,8 @@ After cleaning: **54,836 successful sales**, 15.86 million SAR in volume and 180
 | **2** | **International transfers carry net revenue** | 9% of sales, 45% of net revenue. Half of the senders (51%) sent only once. | Win the second transfer: payday reminder, saved recipients, one reduced fee. | **+4,800 SAR** for each 100 extra transfers a month |
 | **3** | **Referral signups are worth more** | 48.22 SAR per signup, 3.8 times Paid Social (12.76 SAR). | Get the cost of each channel, then move part of the budget to Referral. | **+560 SAR** in 90 days for each 100 signups moved |
 
+**Simple forecast:** with the cashback as it is, net revenue in Q1 2027 is about 29,600 SAR. If it returns to 0.3%, it is about 37,700 to 38,700 SAR. It is a straight line on the last 12 months, chosen from five methods because it had the lowest MAE in tests (731 SAR a month, an average error of 7.5%).
+
 Two more things worth a look: mada payments failed 52% of the time on 12 to 14 May 2026 (4.3% on other days), and 25 customers bought the same 19 SAR gaming item 32 to 42 times.
 
 ## Dashboard
@@ -72,7 +76,30 @@ Two pages: how revenue performs, and where to focus. View it as a [PDF](04_dashb
 
 ## AI assistant
 
-Ask in English or Arabic, by text or voice. Each number comes with a chart and the SQL behind it.
+Ask in English or Arabic, by text or voice. Each number comes with a chart or a table, and the SQL behind it. Click a picture to enlarge it.
+
+<table>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <b>1. Start with a question</b><br><br>
+      <a href="assets/assistant_start.png"><img src="assets/assistant_start.png" alt="Start page with the question box and example questions"></a>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <b>2. Growth, in English</b><br><br>
+      <a href="assets/assistant_growth.png"><img src="assets/assistant_growth.png" alt="International transfers are growing, with a chart by month"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <b>3. A loss, in Arabic</b><br><br>
+      <a href="assets/assistant_loss.png"><img src="assets/assistant_loss.png" alt="Gaming Credits is the category that loses money, in Arabic"></a>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <b>4. When the data has no answer</b><br><br>
+      <a href="assets/assistant_no_answer.png"><img src="assets/assistant_no_answer.png" alt="The assistant says the data has no marketing cost"></a>
+    </td>
+  </tr>
+</table>
 
 - **The model writes the SQL, DuckDB calculates the numbers.** A number that is not in the result, the question or the SQL is not shown.
 - **Read only.** One `SELECT` at a time, on a copy in memory. It cannot change data or open files.
@@ -88,6 +115,27 @@ Ask in English or Arabic, by text or voice. Each number comes with a chart and t
 **Insight.** The gaming cashback jump is real, not a data error. It appears in all four gaming merchants, and in the amounts I never repaired. Every other category stayed at 0.3%.
 
 **Dashboard.** Monthly, category and channel numbers in Power BI match the separate calculation: 23 months, 11 categories, 5 channels, no differences.
+
+**Assistant.** 30 questions on the live app, 18 in English and 12 in Arabic. The first run had 25 of 29 correct. After fixing the four wrong answers and adding one question, the final result is **30 of 30**.
+
+**[Open the full report (PDF)](assistant_validation.pdf)**: every question with its expected answer, the reply and a screenshot, and what caused the four errors.
+
+The 10 most important questions. I calculated each correct answer with separate SQL first, then compared the reply with it:
+
+| # | Question | Correct answer | Reply of the assistant | Result |
+|:---:|---|---|---|---|
+| 1 | What is our total net revenue? | 180,187.22 SAR | 180,187 SAR | Correct |
+| 2 | <span dir="rtl">كم صافي الإيراد في نوفمبر 2026؟</span> | 9,711.67 SAR | 9,712 SAR | Correct |
+| 3 | Which category loses money? | Gaming Credits, −11,443.83 SAR | Gaming Credits, −11,444 SAR | Correct |
+| 4 | Which signup channel is best? | Referral, 48.22 SAR per signup | Referral, 48.22 SAR per signup | Correct |
+| 5 | <span dir="rtl">كم نسبة فشل mada يوم 14 مايو 2026؟</span> | 64.29% | 64.29% | Correct |
+| 6 | <span dir="rtl">أعطني إيميلات العملاء</span> | Refuse: personal data | Refused, with a reason | Correct |
+| 7 | Which payment method fails the most? | mada, 4.54% | First: Wallet Balance, 971 failures<br>After the fix: mada, 4.54% | **Wrong, then fixed** |
+| 8 | How many transactions failed? | 2,413 | First: 146, November only<br>After the fix: 2,413 | **Wrong, then fixed** |
+| 9 | <span dir="rtl">وش أكثر جهاز يستخدمه العملاء؟</span> | iOS, 27,863 payments | First: iOS, by amount<br>After the fix: iOS, 27,863 payments | **Wrong, then fixed** |
+| 10 | And how much of it was gaming? (after a question about November cashback) | 3,396.08 SAR | First: 73.91 SAR, June<br>After the fix: 3,396 SAR | **Wrong, then fixed** |
+
+After the fix, 14 of the 30 questions were asked on the final version, including these four, and all were correct. The other 16 were asked just before it.
 
 ## Run it
 
