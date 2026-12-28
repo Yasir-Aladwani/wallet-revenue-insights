@@ -81,6 +81,7 @@ class Plan(BaseModel):
     question: str
     can_answer: bool
     chart: str
+    focus: str
     sql: str
     reason: str
 
@@ -99,6 +100,8 @@ PLAN_RULES = """You turn questions about a Saudi digital wallet company into one
 Meaning of the words
 - sales has successful payments only. Use it for revenue, TPV, sales, cashback and customers who bought.
 - payments has every attempt. Use it only for failures, refunds and statuses. Failure rate = Failed / all attempts.
+- To say which one fails the most or the least, compare the failure rate in %, never the number of failures.
+- "Most used" means the number of payments: COUNT(*), not the amount.
 - TPV or volume = SUM(amount). Net revenue = SUM(net_revenue). Commission = mdr_revenue. Amounts are in SAR.
 - customers has every signup, also those who never bought. To compare signup channels (best, worst), use net revenue per signup:
   SELECT signup_channel, ROUND(AVG(total_net_revenue), 2) AS net_revenue_per_signup FROM customers
@@ -113,8 +116,11 @@ Rules for the SQL
 - One category, channel, city or payment method: return all of them with the same filters, the largest first.
   Also for the best, the worst or the one that loses money: no LIMIT 1 and no filter on the winner.
 - When something started or changed: return all the months, with month IS NOT NULL.
-- A total: return the groups that make it up, and the total in a last column named total. Example for total TPV:
+- No month in the question means the whole period, not the last month.
+- A total, also "how many": return the groups that make it up, and the total in a last column named total. Example for total TPV:
   SELECT product_category, ROUND(SUM(amount), 2) AS tpv, ROUND(SUM(SUM(amount)) OVER (), 2) AS total FROM sales GROUP BY 1 ORDER BY 2 DESC
+  Example for how many failed: SELECT payment_method, COUNT(*) AS failed, SUM(COUNT(*)) OVER () AS total
+  FROM payments WHERE status = 'Failed' GROUP BY 1 ORDER BY 2 DESC
 - Leave out signup_channel 'Unknown' when you compare channels.
 - A follow-up keeps the filters of the earlier SQL (category, channel, month) unless the user changes them.
   "It", "same month" or "عليها" mean what the earlier question was about.
@@ -123,6 +129,8 @@ Rules for the other fields
 - can_answer: false if the data does not have it, if it is not about this data, if it asks for personal details
   of customers, or if it asks to change or delete data. Then leave sql empty.
 - chart: before you write the SQL, say which months or groups the chart compares.
+- focus: the value of the first column that the question is about, copied from the data, such as 2026-11 or mada.
+  A follow-up keeps the month of the earlier question. Empty for a total, a comparison, or when the result decides (best, worst, started).
 - reason: only when can_answer is false. In the user's language, say in one or two short sentences what is
   missing, and suggest a close question that the data can answer."""
 
@@ -141,6 +149,9 @@ ANSWER_RULES = """You explain a query result to a business user, in the language
 - In Arabic, write TPV as إجمالي المدفوعات (TPV).
 - Always call net_revenue "net revenue" (صافي الإيراد), also when the user says revenue, total revenue or إجمالي الإيرادات.
 - Keep the names of categories, channels and merchants as they are, also in Arabic.
+- If the question is about one month or name, the headline is about that row only. If the result has a total and the question
+  asks for it, the headline is about the total.
+- For counts, write what is counted, such as **2,413** failed transactions. Never write the word "count".
 - unit: the unit of the numbers.
 - is_loss: true if the key number is a loss or a decrease.
 - chart_title: what the numbers show and their unit, in the language of the question.
@@ -186,17 +197,40 @@ def is_chart(result):
     return len(result.columns) == 2 and list(numbers) == [result.columns[1]] and 2 <= len(result) <= 31
 
 
-def compare(result, reply, arabic):
+def compare(result, reply, arabic, focus):
     """The code, not the model, finds the row of the headline and compares it with another row."""
     names, values = result.iloc[:, 0].astype(str).tolist(), result.iloc[:, 1].tolist()
-    stars = " ".join(re.findall(r"\*\*(.+?)\*\*", reply.headline))  # the key numbers of the headline
-    shown = [float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*\.?\d*", stars)]
-    rows = [i for i, v in enumerate(values) if shown and abs(abs(v) - shown[-1]) <= 0.51 * (abs(v) >= 1000) + 0.006]
-    row = names.index(reply.highlight) if reply.highlight in names else 0 if "total" in result else None
+
+    def numbers_in(text):
+        return [float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*\.?\d*", text)]
+
+    def same(value, number):
+        return abs(abs(value) - number) <= 0.51 * (abs(value) >= 1000) + 0.006
+
+    def label(i):  # the name and the number of a row, as the user reads them
+        name, unit = names[i], {"SAR": " ريال" if arabic else " SAR", "%": "%", "count": ""}[reply.unit]
+        if re.fullmatch(r"\d{4}-\d\d", name):
+            month = pd.Timestamp(name)
+            name = f"{ARABIC_MONTHS[month.month - 1]} {month.year}" if arabic else f"{month:%B %Y}"
+        return name, f"{values[i] + 1e-6:,.{0 if abs(values[i]) >= 1000 or reply.unit == 'count' else 2}f}{unit}"
+
+    if focus in names and pd.notna(values[names.index(focus)]):  # the user asked about this row
+        reply.highlight = focus
+        if not any(same(values[names.index(focus)], n) for n in numbers_in(reply.headline)):  # the headline is about another row
+            reply.headline = "{}: **{}**".format(*label(names.index(focus)))
+    shown = numbers_in(" ".join(re.findall(r"\*\*(.+?)\*\*", reply.headline)))[-1:]  # the key number of the headline
+    total = "total" in result and bool(shown) and same(result["total"].iloc[0], shown[0])
+    rows = [i for i, v in enumerate(values) if shown and same(v, shown[0])]
+    row = names.index(reply.highlight) if reply.highlight in names else None
+    if total:  # the headline is about the total: name the largest group
+        largest = max(range(len(values)), key=lambda i: values[i])
+        reply.is_loss = bool(result["total"].iloc[0] < 0)
+        reply.highlight, reply.insight = names[largest], ("الأكبر: {} ({})." if arabic else "Largest: {} ({}).").format(*label(largest))
+        return
     if row not in rows:
         row = rows[0] if rows else row
+    reply.insight = ""
     if row is None or pd.isna(values[row]):
-        reply.insight = ""
         return
     reply.highlight, value = names[row], values[row]
     if reply.unit != "%":
@@ -207,20 +241,11 @@ def compare(result, reply, arabic):
         order = sorted((i for i, v in enumerate(values) if pd.notna(v)), key=lambda i: -values[i])
         place = order.index(row)
         other = order[place - 1] if place == len(order) - 1 else order[place + 1]
-    if pd.isna(values[other]):
-        reply.insight = ""
-        return
+    if pd.isna(values[other]) or any(same(values[other], n) for n in numbers_in(reply.headline)):
+        return  # nothing to compare with, or the headline already says it
     word = ("أعلى من", "أقل من", "مثل") if arabic else ("Higher than", "Lower than", "The same as")
     word = word[0] if value > values[other] else word[1] if value < values[other] else word[2]
-    if "total" in result:  # the headline is about the total: name the largest group
-        word, other = "الأكبر:" if arabic else "Largest:", max(range(len(values)), key=lambda i: values[i])
-    number = f"{values[other] + 1e-6:,.{0 if abs(values[other]) >= 1000 or reply.unit == 'count' else 2}f}"
-    unit = {"SAR": " ريال" if arabic else " SAR", "%": "%", "count": ""}[reply.unit]
-    name = names[other]
-    if re.fullmatch(r"\d{4}-\d\d", name):
-        month = pd.Timestamp(name)
-        name = f"{ARABIC_MONTHS[month.month - 1]} {month.year}" if arabic else f"{month:%B %Y}"
-    reply.insight = f"{word} {name} ({number}{unit})."
+    reply.insight = "{} {} ({}).".format(word, *label(other))
 
 
 def answer(question, audio=None):
@@ -258,7 +283,8 @@ def answer(question, audio=None):
         return {"question": plan.question, "headline": "", "insight":
                 "ما فيه بيانات تطابق السؤال." if is_arabic(plan.question) else "No data matches this question."}
 
-    text = f"Question: {plan.question}\nSQL: {plan.sql}\nResult:\n{result.to_csv(index=False)}"
+    focus = plan.focus if plan.focus in plan.question + plan.sql else ""  # not a guess of the model
+    text = f"Question: {plan.question}\nThe question is about: {focus or 'the whole result'}\nSQL: {plan.sql}\nResult:\n{result.to_csv(index=False)}"
     reply = ask_model(ANSWER_RULES, text, Answer)
     known = plan.question + plan.sql + " ".join(map(str, result.select_dtypes(exclude="number").to_numpy().ravel()))
     if not numbers_are_real(reply.insight, result, known):
@@ -269,7 +295,7 @@ def answer(question, audio=None):
     if is_arabic(plan.question):
         reply.headline, reply.chart_title = reply.headline.replace("SAR", "ريال"), reply.chart_title.replace("SAR", "ريال")
     if is_chart(result):
-        compare(result, reply, is_arabic(plan.question))
+        compare(result, reply, is_arabic(plan.question), focus)
     return {**reply.model_dump(), "question": plan.question, "sql": plan.sql, "result": result}
 
 
