@@ -9,9 +9,9 @@
 
 ## Table of contents
 
-| Start here | Results | Details |
+| <img src="assets/toc_start.svg" alt="Start here"> | <img src="assets/toc_results.svg" alt="Results"> | <img src="assets/toc_details.svg" alt="Details"> |
 |---|---|---|
-| **1.** [Overview](#overview) | **5.** [Where to focus in Q1 2027](#where-to-focus-in-q1-2027) | **9.** [Run it](#run-it) |
+| **1.** [Overview](#overview) | **5.** [Where to focus in Q1 2027](#where-to-focus-in-q1-2027) | &numsp;**9.** [Run it](#run-it) |
 | **2.** [Architecture](#architecture) | **6.** [Dashboard](#dashboard) | **10.** [Assumptions and limits](#assumptions-and-limits) |
 | **3.** [The answer](#the-answer) | **7.** [AI assistant](#ai-assistant) | **11.** [AI tools I used](#ai-tools-i-used) |
 | **4.** [The data](#the-data) | **8.** [Validation](#validation) | **12.** [What I would improve](#what-i-would-improve) |
