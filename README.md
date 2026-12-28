@@ -159,9 +159,11 @@ python -m streamlit run 05_app.py    # the assistant
 
 ## AI tools I used
 
-- **Claude:** wrote code, design and text with me, from my requests and feedback, and recalculated the numbers.
-- **ChatGPT:** made the badge.
-- **Gemini:** runs inside the assistant.
+| Tool | What I used it for |
+|---|---|
+| **Claude** | Writing code, design and text with me, from my requests and feedback, and recalculating the numbers |
+| **ChatGPT** | Making the badge |
+| **Gemini** | Answering questions inside the assistant |
 
 I made the decisions and tested the results.
 
