@@ -1,0 +1,28 @@
+﻿table,issue,rows,action,why
+merchants,Merchant listed twice,3,Kept one row,Joining both rows would double this merchant's sales
+customers,Customer listed twice,90,Kept one row,The copies differ only in how the city is written
+customers,city written in different ways,938,One spelling,38 spellings became 8 values
+customers,nationality written in different ways,400,One spelling,16 spellings became 8 values
+customers,gender written in different ways,500,One spelling,8 spellings became 2 values
+customers,Empty signup_channel,240,Set to 'Unknown',Guessing would bias the channel comparison
+customers,"Impossible birth_year (0, 1900, 2024)",45,Set to empty,Not real ages
+customers,Date written as DD/MM/YYYY,500,One date format,Both formats are clear
+transactions,product_category written in different ways,7350,One spelling,63 spellings became 11 values
+transactions,transaction_status written in different ways,1814,One spelling,Otherwise some real sales would be missed
+transactions,Empty merchant_id,2134,Filled using merchant_name,Without the ID there is no commission rate
+transactions,Empty payment_method,62,Set to 'Unknown',The sale is still valid
+transactions,Empty location,3041,Set to 'Unknown',The sale is still valid
+transactions,Test accounts,155,Removed,Not real customers
+transactions,Exact copy of another row,1097,Removed,Exported twice
+transactions,Same ID as Pending and Successful,450,Removed the Pending row,One payment that was completed later
+transactions,Same payment under a new ID,275,Removed,"Every other column is identical, and the dated copies are all on 14-16 Sep 2026: an export error"
+transactions,Amount has text ('SAR 48.19'),10612,Removed the text,Needed for calculations
+transactions,"Amount has a comma ('1,040.41')",135,Removed the comma,Needed for calculations
+transactions,Negative amount,707,Made positive,"Points match the positive value, and refunds have their own status"
+transactions,"No real amount (empty or 9,999,999), successful",834,Estimated as points x 10 + 5,At most 5 SAR away from the real amount
+transactions,"No real amount, not successful",56,Left empty,No effect on revenue
+transactions,Amount 100 times too large,40,Divided by 100,"Halalas saved as riyals; after dividing, the points match"
+transactions,Date written as DD/MM/YYYY,7074,One date format,"The second number is never above 12, so it is the month"
+transactions,Date is 'N/A',705,"Set to empty, row kept","Counted in totals, not in monthly results"
+transactions,Date in 2029,30,"Set to empty, row kept",The data ends in November 2026
+transactions,user_id not in customers,120,Kept,"Real sales, but not used in customer results"

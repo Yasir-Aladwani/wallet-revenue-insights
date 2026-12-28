@@ -1,0 +1,8 @@
+pandas>=2.2
+numpy
+duckdb
+matplotlib
+jupyter
+streamlit>=1.50
+google-genai
+python-dotenv

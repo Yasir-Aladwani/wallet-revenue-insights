@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#5CB8F2"
+backgroundColor = "#ECEEF2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#121A45"
+font = "Inter, 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
