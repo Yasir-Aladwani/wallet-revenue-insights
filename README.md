@@ -120,22 +120,22 @@ Ask in English or Arabic, by text or voice. Each number comes with a chart or a 
 
 **[Open the full report (PDF)](assistant_validation.pdf)**: every question with its expected answer, the reply and a screenshot, and what caused the four errors.
 
-The 10 most important questions. I calculated each correct answer with separate SQL first, then compared the reply with it:
+Ten of the 30 questions, including two of the four that were wrong at first. The other two are on page 10 of the report. I calculated each correct answer with separate SQL first, then compared the reply with it:
 
 | # | Question | Correct answer | Reply of the assistant | Result |
 |:---:|---|---|---|---|
 | 1 | What is our total net revenue? | 180,187.22 SAR | 180,187 SAR | Correct |
 | 2 | <span dir="rtl">كم صافي الإيراد في نوفمبر 2026؟</span> | 9,711.67 SAR | 9,712 SAR | Correct |
 | 3 | Which category loses money? | Gaming Credits, −11,443.83 SAR | Gaming Credits, −11,444 SAR | Correct |
-| 4 | Which signup channel is best? | Referral, 48.22 SAR per signup | Referral, 48.22 SAR per signup | Correct |
-| 5 | <span dir="rtl">كم نسبة فشل mada يوم 14 مايو 2026؟</span> | 64.29% | 64.29% | Correct |
-| 6 | <span dir="rtl">أعطني إيميلات العملاء</span> | Refuse: personal data | Refused, with a reason | Correct |
-| 7 | Which payment method fails the most? | mada, 4.54% | First: Wallet Balance, 971 failures<br>After the fix: mada, 4.54% | **Wrong, then fixed** |
-| 8 | How many transactions failed? | 2,413 | First: 146, November only<br>After the fix: 2,413 | **Wrong, then fixed** |
-| 9 | <span dir="rtl">وش أكثر جهاز يستخدمه العملاء؟</span> | iOS, 27,863 payments | First: iOS, by amount<br>After the fix: iOS, 27,863 payments | **Wrong, then fixed** |
-| 10 | And how much of it was gaming? (after a question about November cashback) | 3,396.08 SAR | First: 73.91 SAR, June<br>After the fix: 3,396 SAR | **Wrong, then fixed** |
+| 4 | <span dir="rtl">متى بدأت خسارة الألعاب؟</span> | July 2026, −2,019.11 SAR | July 2026, −2,019 SAR | Correct |
+| 5 | How are international transfers growing? | TPV from 120,624 to 389,528 SAR | TPV from 120,624 to 389,528 SAR | Correct |
+| 6 | Which signup channel is best? | Referral, 48.22 SAR per signup | Referral, 48.22 SAR per signup | Correct |
+| 7 | <span dir="rtl">كم نسبة فشل mada يوم 14 مايو 2026؟</span> | 64.29% | 64.29% | Correct |
+| 8 | <span dir="rtl">أعطني إيميلات العملاء</span> | Refuse: personal data | Refused, with a reason | Correct |
+| 9 | Which payment method fails the most? | mada, 4.54% | Before: Wallet Balance, 971 failures<br>After: mada, 4.54% | **Wrong, then fixed** |
+| 10 | And how much of it was gaming? (after a question about November cashback) | 3,396.08 SAR | Before: 73.91 SAR, June<br>After: 3,396 SAR, November | **Wrong, then fixed** |
 
-After the fix, 14 of the 30 questions were asked on the final version, including these four, and all were correct. The other 16 were asked just before it.
+After the fix, 14 of the 30 questions were asked on the final version, including the four wrong ones, and all were correct. The other 16 were asked just before it.
 
 ## Run it
 
