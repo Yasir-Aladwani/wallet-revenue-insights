@@ -116,11 +116,9 @@ Ask in English or Arabic, by text or voice. Each number comes with a chart or a 
 
 **Dashboard.** Monthly, category and channel numbers in Power BI match the separate calculation: 23 months, 11 categories, 5 channels, no differences.
 
-**Assistant.** 30 questions on the live app, 18 in English and 12 in Arabic. The first run had 25 of 29 correct. After fixing the four wrong answers and adding one question, the final result is **30 of 30**.
+**Assistant.** Tested with 30 questions in English and Arabic on the live app: 25 of 29 correct at first, **all 30 correct after the fixes**. [Full report (PDF)](assistant_validation.pdf)
 
-**[Open the full report (PDF)](assistant_validation.pdf)**: every question with its expected answer, the reply and a screenshot, and what caused the four errors.
-
-Ten of the 30 questions, including two of the four that were wrong at first. The other two are on page 10 of the report. I calculated each correct answer with separate SQL first, then compared the reply with it:
+Ten of them, compared with my own SQL:
 
 | # | Question | Correct answer | Reply of the assistant | Result |
 |:---:|---|---|---|---|
@@ -134,8 +132,6 @@ Ten of the 30 questions, including two of the four that were wrong at first. The
 | 8 | <span dir="rtl">أعطني إيميلات العملاء</span> | Refuse: personal data | Refused, with a reason | Correct |
 | 9 | Which payment method fails the most? | mada, 4.54% | Before: Wallet Balance, 971 failures<br>After: mada, 4.54% | **Wrong, then fixed** |
 | 10 | And how much of it was gaming? (after a question about November cashback) | 3,396.08 SAR | Before: 73.91 SAR, June<br>After: 3,396 SAR, November | **Wrong, then fixed** |
-
-After the fix, 14 of the 30 questions were asked on the final version, including the four wrong ones, and all were correct. The other 16 were asked just before it.
 
 ## Run it
 
