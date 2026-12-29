@@ -7,6 +7,14 @@
   <a href="assistant_validation.pdf"><img src="assets/link_validation.svg" width="24%" alt="Assistant validation"></a>
 </p>
 
+<h3 align="center">The project in one minute</h3>
+
+<p align="center">Short video in Arabic, with English subtitles. Click to watch.</p>
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1Vd7ooPfXulPX73e3fEJyc3O-dKcsFx6Z/view?usp=sharing"><img src="assets/video_cover.png" width="55%" alt="Watch the one-minute project video"></a>
+</p>
+
 ## Table of contents
 
 | Start here<img src="assets/wide.svg" align="right" alt=""> | Results<img src="assets/wide.svg" align="right" alt=""> | Details<img src="assets/wide.svg" align="right" alt=""> |
@@ -166,9 +174,9 @@ python -m streamlit run 05_app.py    # the assistant
 
 | Tool | What I used it for |
 |---|---|
-| **Claude** | Writing code, design and text with me, from my requests and feedback, and recalculating the numbers |
+| **Claude** | Writing code, design and text with me, from my requests and feedback, recalculating the numbers, and building the short video |
 | **ChatGPT** | Making the badge |
-| **Gemini** | Answering questions inside the assistant |
+| **Gemini** | Answering questions inside the assistant, and the voice in the short video |
 
 I made the decisions and tested the results.
 
