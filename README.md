@@ -7,6 +7,10 @@
   <a href="assistant_validation.pdf"><img src="assets/link_validation.svg" width="24%" alt="Assistant validation"></a>
 </p>
 
+<p align="center">Click any button to open it.</p>
+
+<img src="assets/line.svg" width="100%" height="1" alt="">
+
 <h3 align="center">The project in one minute</h3>
 
 <p align="center">Short video in Arabic, with English subtitles. Click to watch.</p>
@@ -14,6 +18,8 @@
 <p align="center">
   <a href="https://drive.google.com/file/d/1Vd7ooPfXulPX73e3fEJyc3O-dKcsFx6Z/view?usp=sharing"><img src="assets/video_cover.png" width="55%" alt="Watch the one-minute project video"></a>
 </p>
+
+<img src="assets/line.svg" width="100%" height="1" alt="">
 
 ## Table of contents
 
