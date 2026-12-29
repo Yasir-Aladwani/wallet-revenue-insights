@@ -9,7 +9,7 @@
 
 ## Table of contents
 
-| <img src="assets/toc_start.svg" alt="Start here"> | <img src="assets/toc_results.svg" alt="Results"> | <img src="assets/toc_details.svg" alt="Details"> |
+| Start here<img src="assets/wide.svg" align="right" alt=""> | Results<img src="assets/wide.svg" align="right" alt=""> | Details<img src="assets/wide.svg" align="right" alt=""> |
 |---|---|---|
 | **1.** [Overview](#overview) | **5.** [Where to focus in Q1 2027](#where-to-focus-in-q1-2027) | &numsp;**9.** [Run it](#run-it) |
 | **2.** [Architecture](#architecture) | **6.** [Dashboard](#dashboard) | **10.** [Assumptions and limits](#assumptions-and-limits) |
